@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <!-- Left and right inner pages + center spine -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M17.5,22.5 Q36,24 50,33 L50,69 Q36,60 17.5,58 Z"
+        android:strokeWidth="2.6"
+        android:strokeColor="@color/icons"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M82.5,22.5 Q64,24 50,33 L50,69 Q64,60 82.5,58 Z"
+        android:strokeWidth="2.6"
+        android:strokeColor="@color/icons"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Outer book cover -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M11.5,29.5 L7,66.5 L50,71 L93,66.5 L88.5,29.5"
+        android:strokeWidth="2.8"
+        android:strokeColor="@color/icons"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Bottom spine curve -->
+    <path
+        android:fillColor="@color/icons"
+        android:pathData="M43.5,70.5 Q50,76.5 56.5,70.5 Z" />
+
+    <!-- Bookmark ribbon -->
+    <path
+        android:fillColor="@color/icons"
+        android:pathData="M32.5,69.2 L39.5,69.9 L39.5,81 L36,77.8 L32.5,81 Z" />
+</vector>
