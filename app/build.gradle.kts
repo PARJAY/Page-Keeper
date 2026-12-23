@@ -91,6 +91,7 @@ dependencies {
     testImplementation(libs.truth)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+    testImplementation(libs.kxml2)
 
     // Instrumented Tests
     androidTestImplementation(platform(libs.androidx.compose.bom))
