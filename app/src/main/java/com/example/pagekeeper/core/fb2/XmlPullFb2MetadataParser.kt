@@ -39,7 +39,6 @@ class XmlPullFb2MetadataParser internal constructor(
 
             var titleInfo = TitleInfo()
             var coverBytes: ByteArray? = null
-            var descriptionParsed = false
 
             while (parser.next() != XmlPullParser.END_DOCUMENT) {
                 if (parser.eventType != XmlPullParser.START_TAG) continue
@@ -47,10 +46,7 @@ class XmlPullFb2MetadataParser internal constructor(
                 when (parser.name.lowercase()) {
                     TAG_DESCRIPTION -> {
                         titleInfo = parseDescription(parser)
-                        descriptionParsed = true
-                        if (titleInfo.coverImageId == null) {
-                            break
-                        }
+                        if (titleInfo.coverImageId == null) break
                     }
 
                     TAG_BINARY -> {
@@ -65,10 +61,6 @@ class XmlPullFb2MetadataParser internal constructor(
                     }
 
                     else -> skipSubtree(parser)
-                }
-
-                if (descriptionParsed && titleInfo.coverImageId == null) {
-                    break
                 }
             }
 
@@ -88,63 +80,47 @@ class XmlPullFb2MetadataParser internal constructor(
 
     private fun parseDescription(parser: XmlPullParser): TitleInfo {
         var result = TitleInfo()
-        val descriptionDepth = parser.depth
-        while (true) {
-            when (parser.next()) {
-                XmlPullParser.END_DOCUMENT -> throw XmlPullParserException("Unclosed <description> element")
-                XmlPullParser.END_TAG -> if (parser.depth == descriptionDepth) return result
-                XmlPullParser.START_TAG -> {
-                    if (parser.name.equals(TAG_TITLE_INFO, ignoreCase = true)) {
-                        result = parseTitleInfo(parser)
-                    } else {
-                        skipSubtree(parser)
-                    }
-                }
+        parser.forEachChildTag { tag ->
+            if (tag == TAG_TITLE_INFO) {
+                result = parseTitleInfo(parser)
+            } else {
+                skipSubtree(parser)
             }
         }
+        return result
     }
 
     private fun parseTitleInfo(parser: XmlPullParser): TitleInfo {
         var title: String? = null
         val authors = mutableListOf<String>()
         var coverImageId: String? = null
-        val titleInfoDepth = parser.depth
 
-        while (true) {
-            when (parser.next()) {
-                XmlPullParser.END_DOCUMENT -> throw XmlPullParserException("Unclosed <title-info> element")
-                XmlPullParser.END_TAG -> if (parser.depth == titleInfoDepth) {
-                    return TitleInfo(
-                        title = title,
-                        author = authors.takeIf { it.isNotEmpty() }?.joinToString(", "),
-                        coverImageId = coverImageId,
-                    )
+        parser.forEachChildTag { tag ->
+            when (tag) {
+                TAG_BOOK_TITLE -> {
+                    val parsed = normalizeWhitespace(readElementText(parser))
+                    if (parsed.isNotEmpty() && title == null) title = parsed
                 }
 
-                XmlPullParser.START_TAG -> when (parser.name.lowercase()) {
-                    TAG_BOOK_TITLE -> {
-                        val parsed = normalizeWhitespace(readElementText(parser))
-                        if (parsed.isNotEmpty() && title == null) {
-                            title = parsed
-                        }
-                    }
+                TAG_AUTHOR -> parseAuthor(parser)?.let(authors::add)
 
-                    TAG_AUTHOR -> {
-                        parseAuthor(parser)?.let(authors::add)
+                TAG_COVERPAGE -> {
+                    if (coverImageId == null) {
+                        coverImageId = parseCoverImageId(parser)
+                    } else {
+                        skipSubtree(parser)
                     }
-
-                    TAG_COVERPAGE -> {
-                        if (coverImageId == null) {
-                            coverImageId = parseCoverImageId(parser)
-                        } else {
-                            skipSubtree(parser)
-                        }
-                    }
-
-                    else -> skipSubtree(parser)
                 }
+
+                else -> skipSubtree(parser)
             }
         }
+
+        return TitleInfo(
+            title = title,
+            author = authors.takeIf { it.isNotEmpty() }?.joinToString(", "),
+            coverImageId = coverImageId,
+        )
     }
 
     private fun parseAuthor(parser: XmlPullParser): String? {
@@ -152,19 +128,14 @@ class XmlPullFb2MetadataParser internal constructor(
         var middleName: String? = null
         var lastName: String? = null
         var nickname: String? = null
-        val authorDepth = parser.depth
 
-        while (true) {
-            when (parser.next()) {
-                XmlPullParser.END_DOCUMENT -> throw XmlPullParserException("Unclosed <author> element")
-                XmlPullParser.END_TAG -> if (parser.depth == authorDepth) break
-                XmlPullParser.START_TAG -> when (parser.name.lowercase()) {
-                    TAG_FIRST_NAME -> firstName = normalizeWhitespace(readElementText(parser))
-                    TAG_MIDDLE_NAME -> middleName = normalizeWhitespace(readElementText(parser))
-                    TAG_LAST_NAME -> lastName = normalizeWhitespace(readElementText(parser))
-                    TAG_NICKNAME -> nickname = normalizeWhitespace(readElementText(parser))
-                    else -> skipSubtree(parser)
-                }
+        parser.forEachChildTag { tag ->
+            when (tag) {
+                TAG_FIRST_NAME -> firstName = normalizeWhitespace(readElementText(parser))
+                TAG_MIDDLE_NAME -> middleName = normalizeWhitespace(readElementText(parser))
+                TAG_LAST_NAME -> lastName = normalizeWhitespace(readElementText(parser))
+                TAG_NICKNAME -> nickname = normalizeWhitespace(readElementText(parser))
+                else -> skipSubtree(parser)
             }
         }
 
@@ -180,18 +151,23 @@ class XmlPullFb2MetadataParser internal constructor(
 
     private fun parseCoverImageId(parser: XmlPullParser): String? {
         var imageId: String? = null
-        val coverDepth = parser.depth
+        parser.forEachChildTag { tag ->
+            if (tag == TAG_IMAGE && imageId == null) {
+                imageId = findHrefAttribute(parser)?.removePrefix("#")?.trim()?.ifEmpty { null }
+            }
+            skipSubtree(parser)
+        }
+        return imageId
+    }
 
+    private inline fun XmlPullParser.forEachChildTag(onChild: (tag: String) -> Unit) {
+        val parentTag = name
+        val parentDepth = depth
         while (true) {
-            when (parser.next()) {
-                XmlPullParser.END_DOCUMENT -> throw XmlPullParserException("Unclosed <coverpage> element")
-                XmlPullParser.END_TAG -> if (parser.depth == coverDepth) return imageId
-                XmlPullParser.START_TAG -> {
-                    if (parser.name.equals(TAG_IMAGE, ignoreCase = true) && imageId == null) {
-                        imageId = findHrefAttribute(parser)?.removePrefix("#")?.trim()?.ifEmpty { null }
-                    }
-                    skipSubtree(parser)
-                }
+            when (next()) {
+                XmlPullParser.END_DOCUMENT -> throw XmlPullParserException("Unclosed <$parentTag> element")
+                XmlPullParser.END_TAG -> if (depth == parentDepth) return
+                XmlPullParser.START_TAG -> onChild(name.lowercase())
             }
         }
     }
