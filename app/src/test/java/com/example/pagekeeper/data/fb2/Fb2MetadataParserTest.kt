@@ -1,5 +1,8 @@
-package com.example.pagekeeper.core.fb2
+package com.example.pagekeeper.data.fb2
 
+import com.example.pagekeeper.domain.fb2.Fb2Metadata
+import com.example.pagekeeper.domain.fb2.Fb2MetadataParser
+import com.example.pagekeeper.domain.fb2.Fb2ParseResult
 import com.google.common.truth.Truth.assertThat
 import java.io.ByteArrayInputStream
 import java.io.InputStream

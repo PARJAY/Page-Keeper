@@ -11,7 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.example.pagekeeper.core.designsystem.theme.PageKeeperTheme
+import com.example.pagekeeper.presentation.designsystem.theme.PageKeeperTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
