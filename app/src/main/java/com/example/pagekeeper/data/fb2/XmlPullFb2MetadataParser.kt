@@ -1,5 +1,8 @@
-package com.example.pagekeeper.core.fb2
+package com.example.pagekeeper.data.fb2
 
+import com.example.pagekeeper.domain.fb2.Fb2Metadata
+import com.example.pagekeeper.domain.fb2.Fb2MetadataParser
+import com.example.pagekeeper.domain.fb2.Fb2ParseResult
 import java.io.IOException
 import java.io.InputStream
 import java.util.Base64
@@ -10,7 +13,8 @@ import org.xmlpull.v1.XmlPullParserFactory
 
 class XmlPullFb2MetadataParser internal constructor(
     private val parserFactory: () -> XmlPullParser,
-) : Fb2MetadataParser {
+)
+    : Fb2MetadataParser {
 
     @Inject
     constructor() : this(
@@ -104,7 +108,7 @@ class XmlPullFb2MetadataParser internal constructor(
 
                 TAG_AUTHOR -> parseAuthor(parser)?.let(authors::add)
 
-                TAG_COVERPAGE -> {
+                TAG_COVER_PAGE -> {
                     if (coverImageId == null) {
                         coverImageId = parseCoverImageId(parser)
                     } else {
@@ -237,7 +241,7 @@ class XmlPullFb2MetadataParser internal constructor(
         const val TAG_MIDDLE_NAME = "middle-name"
         const val TAG_LAST_NAME = "last-name"
         const val TAG_NICKNAME = "nickname"
-        const val TAG_COVERPAGE = "coverpage"
+        const val TAG_COVER_PAGE = "coverpage"
         const val TAG_IMAGE = "image"
         const val TAG_BINARY = "binary"
         const val ATTR_ID = "id"

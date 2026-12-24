@@ -1,4 +1,4 @@
-package com.example.pagekeeper.core.designsystem.theme
+package com.example.pagekeeper.presentation.designsystem.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable

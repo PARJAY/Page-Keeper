@@ -1,4 +1,4 @@
-package com.example.pagekeeper.core.fb2
+package com.example.pagekeeper.domain.fb2
 
 sealed interface Fb2ParseResult {
     data class Success(val metadata: Fb2Metadata) : Fb2ParseResult

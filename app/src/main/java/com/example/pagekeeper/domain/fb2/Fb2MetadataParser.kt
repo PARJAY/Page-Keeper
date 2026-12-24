@@ -1,4 +1,4 @@
-package com.example.pagekeeper.core.fb2
+package com.example.pagekeeper.domain.fb2
 
 import java.io.InputStream
 

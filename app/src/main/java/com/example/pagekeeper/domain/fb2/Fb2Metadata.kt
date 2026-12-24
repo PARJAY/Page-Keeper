@@ -1,4 +1,4 @@
-package com.example.pagekeeper.core.fb2
+package com.example.pagekeeper.domain.fb2
 
 data class Fb2Metadata(
     val title: String?,
@@ -14,8 +14,8 @@ data class Fb2Metadata(
     }
 
     override fun hashCode(): Int {
-        var result = title?.hashCode() ?: 0
-        result = 31 * result + (author?.hashCode() ?: 0)
+        var result = title.hashCode()
+        result = 31 * result + author.hashCode()
         result = 31 * result + (coverBytes?.contentHashCode() ?: 0)
         return result
     }
