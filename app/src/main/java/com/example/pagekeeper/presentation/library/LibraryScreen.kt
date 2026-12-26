@@ -1,101 +1,24 @@
 package com.example.pagekeeper.presentation.library
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pagekeeper.R
-import com.example.pagekeeper.domain.model.Book
 import com.example.pagekeeper.domain.model.BookFilter
 import com.example.pagekeeper.presentation.designsystem.theme.PageKeeperTheme
-import com.example.pagekeeper.presentation.designsystem.util.ObserveAsEvents
 import com.example.pagekeeper.presentation.library.components.BookListItem
 import com.example.pagekeeper.presentation.library.components.BookSearchResultItem
 import com.example.pagekeeper.presentation.library.components.CategoryEmptyState
-import com.example.pagekeeper.presentation.library.components.ImportLoadingOverlay
-import com.example.pagekeeper.presentation.library.components.LibraryDialogHost
 import com.example.pagekeeper.presentation.library.components.SearchNoResultsView
-import kotlinx.coroutines.launch
-
-@Composable
-fun LibraryRoute(
-    modifier: Modifier = Modifier,
-    viewModel: BookCollectionViewModel = hiltViewModel(),
-) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val resources = LocalResources.current
-    val snackbarHostState = remember { SnackbarHostState() }
-    val coroutineScope = rememberCoroutineScope()
-
-    val filePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri != null) {
-            viewModel.onAction(LibraryAction.ImportFileSelected(uri.toString()))
-        }
-    }
-
-    ObserveAsEvents(flow = viewModel.effects) { effect ->
-        when (effect) {
-            is LibraryEffect.LaunchShareSheet -> {
-                launchBookShareSheet(context, effect.shareUris)
-            }
-            is LibraryEffect.ShowMessage -> {
-                coroutineScope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = resources.getString(effect.message.toStringRes()),
-                    )
-                }
-            }
-        }
-    }
-
-    Box(modifier = modifier.fillMaxSize()) {
-        Scaffold(
-            containerColor = PageKeeperTheme.colors.bgMain,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        ) { innerPadding ->
-            LibraryContent(
-                uiState = uiState,
-                onAction = viewModel::onAction,
-                onImportClick = { filePickerLauncher.launch(arrayOf("*/*")) },
-                modifier = Modifier.padding(innerPadding),
-            )
-        }
-
-        LibraryDialogHost(
-            dialog = uiState.activeDialog,
-            onConfirmDelete = { viewModel.onAction(LibraryAction.ConfirmDelete) },
-            onDismiss = { viewModel.onAction(LibraryAction.DismissDialog) },
-        )
-
-        if (uiState.isImporting) {
-            ImportLoadingOverlay()
-        }
-    }
-}
 
 @Composable
 fun LibraryContent(
@@ -111,7 +34,7 @@ fun LibraryContent(
     Box(modifier = modifier.fillMaxSize()) {
         when {
             searchMode != null && searchMode.query.isBlank() -> {
-                // Blank Body
+                // Blank body until the user enters a search query (Penpot M08/W07).
             }
 
             searchMode != null && uiState.isSearchNoResults -> {
@@ -216,28 +139,7 @@ private fun LibraryContentPopulatedPreview() {
                 uiState = LibraryUiState(
                     isInitialLoadComplete = true,
                     activeFilter = BookFilter.ALL,
-                    books = listOf(
-                        Book(
-                            id = "1",
-                            title = "The Adventures of Tom Sawyer",
-                            author = "Mark Twain",
-                            filePath = "books/1.fb2",
-                            coverPath = null,
-                            dateAdded = 300L,
-                            isFavorite = true,
-                            isFinished = false,
-                        ),
-                        Book(
-                            id = "2",
-                            title = "The Fellowship of the Ring (Book 1) (Illustrated Edition)",
-                            author = "J.R.R. Tolkien",
-                            filePath = "books/2.fb2",
-                            coverPath = null,
-                            dateAdded = 200L,
-                            isFavorite = false,
-                            isFinished = true,
-                        ),
-                    ),
+                    books = previewBookList,
                     hasBooksInActiveFilter = true,
                 ),
                 onAction = {},
