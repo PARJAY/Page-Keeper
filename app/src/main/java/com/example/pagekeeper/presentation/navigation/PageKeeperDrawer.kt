@@ -83,7 +83,7 @@ internal fun PageKeeperDrawerContent(
 
         TopLevelDestination.entries.forEach { destination ->
             val isSelected = destination == currentDestination
-            DrawerDestinationItem(
+            NavigationPillItem(
                 destination = destination,
                 isSelected = isSelected,
                 onClick = { onSelectDestination(destination) },
@@ -93,16 +93,17 @@ internal fun PageKeeperDrawerContent(
 }
 
 @Composable
-private fun DrawerDestinationItem(
+internal fun NavigationPillItem(
     destination: TopLevelDestination,
     isSelected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = PageKeeperTheme.colors
     val backgroundColor = if (isSelected) colors.bgActive else Color.Transparent
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(56.dp)
             .clip(CircleShape)
@@ -125,6 +126,8 @@ private fun DrawerDestinationItem(
             text = stringResource(id = destination.labelRes),
             style = PageKeeperTheme.typography.bodyMMedium,
             color = if (isSelected) colors.textPrimary else colors.textSecondary,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }

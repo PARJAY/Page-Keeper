@@ -24,6 +24,7 @@ fun ImportBookButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
 ) {
     Button(
         onClick = onClick,
@@ -34,7 +35,7 @@ fun ImportBookButton(
             containerColor = PageKeeperTheme.colors.primary,
             contentColor = PageKeeperTheme.colors.bgMain,
         ),
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
+        contentPadding = contentPadding,
     ) {
         Icon(
             painter = painterResource(id = R.drawable.ic_import_book),
@@ -47,6 +48,8 @@ fun ImportBookButton(
             text = stringResource(id = R.string.action_import_book),
             style = PageKeeperTheme.typography.bodyMMedium,
             color = PageKeeperTheme.colors.bgMain,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }
