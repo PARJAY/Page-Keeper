@@ -2,7 +2,6 @@ package com.example.pagekeeper.presentation.library
 
 import app.cash.turbine.test
 import com.example.pagekeeper.data.fb2.XmlPullFb2MetadataParser
-import com.example.pagekeeper.domain.model.Book
 import com.example.pagekeeper.domain.model.BookFilter
 import com.example.pagekeeper.domain.storage.BookFileStorage
 import com.example.pagekeeper.domain.storage.TempFileWithHash
@@ -70,9 +69,9 @@ class BookCollectionViewModelTest {
     @Test
     fun selectFilter_switchesBooks_andExitsActiveSearchAndSelection() = runTest {
         val books = listOf(
-            sampleBook(id = "b1", title = "Dune", dateAdded = 100L, isFavorite = true),
-            sampleBook(id = "b2", title = "Foundation", dateAdded = 200L, isFinished = true),
-            sampleBook(id = "b3", title = "Neuromancer", dateAdded = 300L),
+            previewBook(id = "b1", title = "Dune", dateAdded = 100L, isFavorite = true),
+            previewBook(id = "b2", title = "Foundation", dateAdded = 200L, isFinished = true),
+            previewBook(id = "b3", title = "Neuromancer", dateAdded = 300L),
         )
         val viewModel = createViewModel(repository = FakeBookRepository(books))
         advanceUntilIdle()
@@ -110,9 +109,9 @@ class BookCollectionViewModelTest {
     @Test
     fun search_filtersCaseInsensitiveUnicodeByTitleAndAuthor_andReportsNoResults() = runTest {
         val books = listOf(
-            sampleBook(id = "b1", title = "Harry Potter", author = "J. K. Rowling", dateAdded = 300L),
-            sampleBook(id = "b2", title = "Война и мир", author = "Лев Толстой", dateAdded = 200L),
-            sampleBook(id = "b3", title = "Преступление и наказание", author = "Фёдор Достоевский", dateAdded = 100L),
+            previewBook(id = "b1", title = "Harry Potter", author = "J. K. Rowling", dateAdded = 300L),
+            previewBook(id = "b2", title = "Война и мир", author = "Лев Толстой", dateAdded = 200L),
+            previewBook(id = "b3", title = "Преступление и наказание", author = "Фёдор Достоевский", dateAdded = 100L),
         )
         val viewModel = createViewModel(repository = FakeBookRepository(books))
         advanceUntilIdle()
@@ -145,8 +144,8 @@ class BookCollectionViewModelTest {
     @Test
     fun search_clearKeepsSearchMode_andExitReturnsToNormal() = runTest {
         val books = listOf(
-            sampleBook(id = "b1", title = "Dune", dateAdded = 200L),
-            sampleBook(id = "b2", title = "Solaris", dateAdded = 100L),
+            previewBook(id = "b1", title = "Dune", dateAdded = 200L),
+            previewBook(id = "b2", title = "Solaris", dateAdded = 100L),
         )
         val viewModel = createViewModel(repository = FakeBookRepository(books))
         advanceUntilIdle()
@@ -171,8 +170,8 @@ class BookCollectionViewModelTest {
     @Test
     fun selection_activatesOnLongPress_andAutoExitsWhenAllDeselectedOrRemoved() = runTest {
         val books = listOf(
-            sampleBook(id = "b1", title = "Dune", dateAdded = 200L),
-            sampleBook(id = "b2", title = "Solaris", dateAdded = 100L),
+            previewBook(id = "b1", title = "Dune", dateAdded = 200L),
+            previewBook(id = "b2", title = "Solaris", dateAdded = 100L),
         )
         val repository = FakeBookRepository(books)
         val viewModel = createViewModel(repository = repository)
@@ -215,8 +214,8 @@ class BookCollectionViewModelTest {
     @Test
     fun bulkActions_markFavoritesAndShareOrderedUris_thenExitSelection() = runTest {
         val books = listOf(
-            sampleBook(id = "b1", title = "Older", dateAdded = 100L, isFavorite = false),
-            sampleBook(id = "b2", title = "Newer", dateAdded = 200L, isFavorite = false),
+            previewBook(id = "b1", title = "Older", dateAdded = 100L, isFavorite = false),
+            previewBook(id = "b2", title = "Newer", dateAdded = 200L, isFavorite = false),
         )
         val repository = FakeBookRepository(books)
         val viewModel = createViewModel(repository = repository)
@@ -262,9 +261,9 @@ class BookCollectionViewModelTest {
     @Test
     fun delete_singleAndMultipleDialogs_cancelPreservesBooks_confirmDeletesAndExitsSelection() = runTest {
         val books = listOf(
-            sampleBook(id = "b1", title = "Dune", dateAdded = 300L),
-            sampleBook(id = "b2", title = "Solaris", dateAdded = 200L),
-            sampleBook(id = "b3", title = "Hyperion", dateAdded = 100L),
+            previewBook(id = "b1", title = "Dune", dateAdded = 300L),
+            previewBook(id = "b2", title = "Solaris", dateAdded = 200L),
+            previewBook(id = "b3", title = "Hyperion", dateAdded = 100L),
         )
         val viewModel = createViewModel(repository = FakeBookRepository(books))
         advanceUntilIdle()
@@ -320,8 +319,8 @@ class BookCollectionViewModelTest {
         val gatedStorage = GatingBookFileStorage(backingStorage, gate)
         val repository = FakeBookRepository(
             listOf(
-                sampleBook(id = "existing", title = "Existing", dateAdded = 500L),
-                sampleBook(id = "existing2", title = "Existing Favorite", dateAdded = 600L, isFavorite = true)
+                previewBook(id = "existing", title = "Existing", dateAdded = 500L),
+                previewBook(id = "existing2", title = "Existing Favorite", dateAdded = 600L, isFavorite = true)
             ),
         )
         val viewModel = createViewModel(repository = repository, fileStorage = gatedStorage)
@@ -402,7 +401,7 @@ class BookCollectionViewModelTest {
     // T4.9: Toggle Favorite & Finished symmetrically; book can appear in both filters
     @Test
     fun toggleFavoriteAndFinished_toggleSymmetrically_andBookAppearsInBothFilters() = runTest {
-        val book = sampleBook(id = "b1", title = "Dune", dateAdded = 100L)
+        val book = previewBook(id = "b1", title = "Dune", dateAdded = 100L)
         val viewModel = createViewModel(repository = FakeBookRepository(listOf(book)))
         advanceUntilIdle()
 
@@ -435,24 +434,6 @@ class BookCollectionViewModelTest {
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.books).isEmpty()
     }
-
-    private fun sampleBook(
-        id: String,
-        title: String,
-        author: String = "Author",
-        dateAdded: Long = 100L,
-        isFavorite: Boolean = false,
-        isFinished: Boolean = false,
-    ): Book = Book(
-        id = id,
-        title = title,
-        author = author,
-        filePath = "books/$id.fb2",
-        coverPath = null,
-        dateAdded = dateAdded,
-        isFavorite = isFavorite,
-        isFinished = isFinished,
-    )
 
     private class GatingBookFileStorage(
         private val delegate: FakeBookFileStorage,

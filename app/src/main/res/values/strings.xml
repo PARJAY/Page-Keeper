@@ -40,6 +40,15 @@
     <string name="share_chooser_multiple">Share books</string>
 
     <!-- Accessibility Content Descriptions -->
+    <string name="cd_open_menu">Open navigation menu</string>
+    <string name="cd_close_menu">Close navigation menu</string>
+    <string name="cd_search_books">Search books</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_exit_search">Exit search</string>
+    <string name="cd_exit_selection">Exit selection mode</string>
+    <string name="cd_add_selected_to_favorites">Add selected books to favorites</string>
+    <string name="cd_share_selected">Share selected books</string>
+    <string name="cd_delete_selected">Delete selected books</string>
     <string name="cd_favorite_add">Add to favorites</string>
     <string name="cd_favorite_remove">Remove from favorites</string>
     <string name="cd_finished_mark">Mark as finished</string>

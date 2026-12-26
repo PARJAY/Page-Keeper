@@ -40,6 +40,7 @@ import coil3.compose.AsyncImage
 import com.example.pagekeeper.R
 import com.example.pagekeeper.domain.model.Book
 import com.example.pagekeeper.presentation.designsystem.theme.PageKeeperTheme
+import com.example.pagekeeper.presentation.library.previewBook
 import java.io.File
 
 @Composable
@@ -394,22 +395,6 @@ private fun BookSearchResultItemPreview() {
         )
     }
 }
-
-private fun previewBook(
-    title: String = "The Adventures of Tom Sawyer",
-    author: String = "Mark Twain",
-    isFavorite: Boolean = false,
-    isFinished: Boolean = false,
-): Book = Book(
-    id = "preview-1",
-    title = title,
-    author = author,
-    filePath = "books/preview-1.fb2",
-    coverPath = null,
-    dateAdded = 1_000L,
-    isFavorite = isFavorite,
-    isFinished = isFinished,
-)
 
 @Composable
 private fun BookListItemPreview(

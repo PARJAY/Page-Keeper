@@ -10,12 +10,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.example.pagekeeper.domain.model.Book
 import com.example.pagekeeper.domain.model.BookFilter
-import com.example.pagekeeper.presentation.designsystem.theme.PageKeeperTheme
 import com.example.pagekeeper.presentation.library.components.IMPORT_LOADING_OVERLAY_TAG
 import com.example.pagekeeper.presentation.library.components.ImportLoadingOverlay
 import com.example.pagekeeper.presentation.library.components.LibraryDialogHost
+import com.example.pagekeeper.testing.setThemedContent
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -25,24 +24,22 @@ class LibraryUiTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    // T5.1a: Empty Library shows copy and triggers Import Book CTA
+    // T5.1a: Empty Library shows message and triggers Import Book CTA
     @Test
-    fun emptyLibraryState_showsCopyAndTriggersImport() {
+    fun emptyLibraryState_showsTextAndTriggersImport() {
         var importClicked = false
 
-        composeTestRule.setContent {
-            PageKeeperTheme {
-                LibraryContent(
-                    uiState = LibraryUiState(
-                        isInitialLoadComplete = true,
-                        activeFilter = BookFilter.ALL,
-                        books = emptyList(),
-                        hasBooksInActiveFilter = false,
-                    ),
-                    onAction = {},
-                    onImportClick = { importClicked = true },
-                )
-            }
+        composeTestRule.setThemedContent {
+            LibraryContent(
+                uiState = LibraryUiState(
+                    isInitialLoadComplete = true,
+                    activeFilter = BookFilter.ALL,
+                    books = emptyList(),
+                    hasBooksInActiveFilter = false,
+                ),
+                onAction = {},
+                onImportClick = { importClicked = true },
+            )
         }
 
         composeTestRule.onNodeWithText("Your library is empty").assertIsDisplayed()
@@ -52,20 +49,18 @@ class LibraryUiTest {
 
     // T5.1b: Empty Favorites & Finished states hide Import Book CTA
     @Test
-    fun emptyFavoritesAndFinishedStates_showExactCopyWithoutImportButton() {
-        composeTestRule.setContent {
-            PageKeeperTheme {
-                LibraryContent(
-                    uiState = LibraryUiState(
-                        isInitialLoadComplete = true,
-                        activeFilter = BookFilter.FAVORITES,
-                        books = emptyList(),
-                        hasBooksInActiveFilter = false,
-                    ),
-                    onAction = {},
-                    onImportClick = {},
-                )
-            }
+    fun emptyFavoritesState_showsExactTextWithoutImportButton() {
+        composeTestRule.setThemedContent {
+            LibraryContent(
+                uiState = LibraryUiState(
+                    isInitialLoadComplete = true,
+                    activeFilter = BookFilter.FAVORITES,
+                    books = emptyList(),
+                    hasBooksInActiveFilter = false,
+                ),
+                onAction = {},
+                onImportClick = {},
+            )
         }
 
         composeTestRule.onNodeWithText("Your favorites is empty").assertIsDisplayed()
@@ -74,20 +69,18 @@ class LibraryUiTest {
     }
 
     @Test
-    fun emptyFinishedState_showsExactCopyWithoutImportButton() {
-        composeTestRule.setContent {
-            PageKeeperTheme {
-                LibraryContent(
-                    uiState = LibraryUiState(
-                        isInitialLoadComplete = true,
-                        activeFilter = BookFilter.FINISHED,
-                        books = emptyList(),
-                        hasBooksInActiveFilter = false,
-                    ),
-                    onAction = {},
-                    onImportClick = {},
-                )
-            }
+    fun emptyFinishedState_showsExactTextWithoutImportButton() {
+        composeTestRule.setThemedContent {
+            LibraryContent(
+                uiState = LibraryUiState(
+                    isInitialLoadComplete = true,
+                    activeFilter = BookFilter.FINISHED,
+                    books = emptyList(),
+                    hasBooksInActiveFilter = false,
+                ),
+                onAction = {},
+                onImportClick = {},
+            )
         }
 
         composeTestRule.onNodeWithText("Your finished is empty").assertIsDisplayed()
@@ -98,20 +91,18 @@ class LibraryUiTest {
     // T5.1c: Search blank query shows empty body; non-matching query shows "No results found"
     @Test
     fun searchNoResults_showsNoResultsFoundText() {
-        composeTestRule.setContent {
-            PageKeeperTheme {
-                LibraryContent(
-                    uiState = LibraryUiState(
-                        isInitialLoadComplete = true,
-                        activeFilter = BookFilter.ALL,
-                        books = emptyList(),
-                        hasBooksInActiveFilter = true,
-                        topBarMode = TopBarMode.Search(query = "Nonexistent"),
-                    ),
-                    onAction = {},
-                    onImportClick = {},
-                )
-            }
+        composeTestRule.setThemedContent {
+            LibraryContent(
+                uiState = LibraryUiState(
+                    isInitialLoadComplete = true,
+                    activeFilter = BookFilter.ALL,
+                    books = emptyList(),
+                    hasBooksInActiveFilter = true,
+                    topBarMode = TopBarMode.Search(query = "Nonexistent"),
+                ),
+                onAction = {},
+                onImportClick = {},
+            )
         }
 
         composeTestRule.onNodeWithText("No results found").assertIsDisplayed()
@@ -119,20 +110,18 @@ class LibraryUiTest {
 
     @Test
     fun searchBlankQuery_showsBlankBody() {
-        composeTestRule.setContent {
-            PageKeeperTheme {
-                LibraryContent(
-                    uiState = LibraryUiState(
-                        isInitialLoadComplete = true,
-                        activeFilter = BookFilter.ALL,
-                        books = listOf(sampleBook()),
-                        hasBooksInActiveFilter = true,
-                        topBarMode = TopBarMode.Search(query = ""),
-                    ),
-                    onAction = {},
-                    onImportClick = {},
-                )
-            }
+        composeTestRule.setThemedContent {
+            LibraryContent(
+                uiState = LibraryUiState(
+                    isInitialLoadComplete = true,
+                    activeFilter = BookFilter.ALL,
+                    books = listOf(previewBook()),
+                    hasBooksInActiveFilter = true,
+                    topBarMode = TopBarMode.Search(query = ""),
+                ),
+                onAction = {},
+                onImportClick = {},
+            )
         }
 
         composeTestRule.onNodeWithText("The Adventures of Tom Sawyer").assertDoesNotExist()
@@ -143,21 +132,19 @@ class LibraryUiTest {
     @Test
     fun bookListItem_rendersMetadataPlaceholderAndFiresActions() {
         val actions = mutableListOf<LibraryAction>()
-        val book = sampleBook(isFavorite = true, isFinished = true)
+        val book = previewBook(isFavorite = true, isFinished = true)
 
-        composeTestRule.setContent {
-            PageKeeperTheme {
-                LibraryContent(
-                    uiState = LibraryUiState(
-                        isInitialLoadComplete = true,
-                        activeFilter = BookFilter.ALL,
-                        books = listOf(book),
-                        hasBooksInActiveFilter = true,
-                    ),
-                    onAction = { actions += it },
-                    onImportClick = {},
-                )
-            }
+        composeTestRule.setThemedContent {
+            LibraryContent(
+                uiState = LibraryUiState(
+                    isInitialLoadComplete = true,
+                    activeFilter = BookFilter.ALL,
+                    books = listOf(book),
+                    hasBooksInActiveFilter = true,
+                ),
+                onAction = { actions += it },
+                onImportClick = {},
+            )
         }
 
         composeTestRule.onNodeWithText("The Adventures of Tom Sawyer").assertIsDisplayed()
@@ -180,20 +167,18 @@ class LibraryUiTest {
     // T5.2b: Compact Search Result row omits action icons and displays title & author
     @Test
     fun searchResults_renderCompactRowWithoutActionIcons() {
-        composeTestRule.setContent {
-            PageKeeperTheme {
-                LibraryContent(
-                    uiState = LibraryUiState(
-                        isInitialLoadComplete = true,
-                        activeFilter = BookFilter.ALL,
-                        books = listOf(sampleBook(title = "Harry Potter", author = "J.K. Rowling")),
-                        hasBooksInActiveFilter = true,
-                        topBarMode = TopBarMode.Search(query = "Harry"),
-                    ),
-                    onAction = {},
-                    onImportClick = {},
-                )
-            }
+        composeTestRule.setThemedContent {
+            LibraryContent(
+                uiState = LibraryUiState(
+                    isInitialLoadComplete = true,
+                    activeFilter = BookFilter.ALL,
+                    books = listOf(previewBook(title = "Harry Potter", author = "J.K. Rowling")),
+                    hasBooksInActiveFilter = true,
+                    topBarMode = TopBarMode.Search(query = "Harry"),
+                ),
+                onAction = {},
+                onImportClick = {},
+            )
         }
 
         composeTestRule.onNodeWithText("Harry Potter").assertIsDisplayed()
@@ -206,20 +191,18 @@ class LibraryUiTest {
     fun selectionMode_showsCheckboxesAndTogglesSelectionOnClick() {
         val actions = mutableListOf<LibraryAction>()
 
-        composeTestRule.setContent {
-            PageKeeperTheme {
-                LibraryContent(
-                    uiState = LibraryUiState(
-                        isInitialLoadComplete = true,
-                        activeFilter = BookFilter.ALL,
-                        books = listOf(sampleBook(id = "b1")),
-                        hasBooksInActiveFilter = true,
-                        topBarMode = TopBarMode.Selection(selectedIds = setOf("b1")),
-                    ),
-                    onAction = { actions += it },
-                    onImportClick = {},
-                )
-            }
+        composeTestRule.setThemedContent {
+            LibraryContent(
+                uiState = LibraryUiState(
+                    isInitialLoadComplete = true,
+                    activeFilter = BookFilter.ALL,
+                    books = listOf(previewBook(id = "b1")),
+                    hasBooksInActiveFilter = true,
+                    topBarMode = TopBarMode.Selection(selectedIds = setOf("b1")),
+                ),
+                onAction = { actions += it },
+                onImportClick = {},
+            )
         }
 
         composeTestRule.onNodeWithContentDescription("Selected").assertIsDisplayed()
@@ -234,22 +217,20 @@ class LibraryUiTest {
     fun importLoadingOverlay_blocksUnderlyingClicks() {
         var importClicked = false
 
-        composeTestRule.setContent {
-            PageKeeperTheme {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    LibraryContent(
-                        uiState = LibraryUiState(
-                            isInitialLoadComplete = true,
-                            activeFilter = BookFilter.ALL,
-                            books = emptyList(),
-                            hasBooksInActiveFilter = false,
-                            isImporting = true,
-                        ),
-                        onAction = {},
-                        onImportClick = { importClicked = true },
-                    )
-                    ImportLoadingOverlay()
-                }
+        composeTestRule.setThemedContent {
+            Box(modifier = Modifier.fillMaxSize()) {
+                LibraryContent(
+                    uiState = LibraryUiState(
+                        isInitialLoadComplete = true,
+                        activeFilter = BookFilter.ALL,
+                        books = emptyList(),
+                        hasBooksInActiveFilter = false,
+                        isImporting = true,
+                    ),
+                    onAction = {},
+                    onImportClick = { importClicked = true },
+                )
+                ImportLoadingOverlay()
             }
         }
 
@@ -258,19 +239,17 @@ class LibraryUiTest {
         assertThat(importClicked).isFalse()
     }
 
-    // T5.4: Dialog copy & callbacks for UnsupportedFormat, DeleteSingle, and DeleteMultiple
+    // T5.4: Dialog wording & callbacks for UnsupportedFormat, DeleteSingle, and DeleteMultiple
     @Test
-    fun unsupportedFormatDialog_showsExactCopyAndDismissesOnOk() {
+    fun unsupportedFormatDialog_showsExactTextAndDismissesOnOk() {
         var dismissed = false
 
-        composeTestRule.setContent {
-            PageKeeperTheme {
-                LibraryDialogHost(
-                    dialog = LibraryDialog.UnsupportedFormat,
-                    onConfirmDelete = {},
-                    onDismiss = { dismissed = true },
-                )
-            }
+        composeTestRule.setThemedContent {
+            LibraryDialogHost(
+                dialog = LibraryDialog.UnsupportedFormat,
+                onConfirmDelete = {},
+                onDismiss = { dismissed = true },
+            )
         }
 
         composeTestRule.onNodeWithText("Unsupported file format").assertIsDisplayed()
@@ -284,17 +263,15 @@ class LibraryUiTest {
         var confirmed = false
         var dismissed = false
 
-        composeTestRule.setContent {
-            PageKeeperTheme {
-                LibraryDialogHost(
-                    dialog = LibraryDialog.DeleteSingle(
-                        bookId = "b1",
-                        bookTitle = "The Adventures of Tom Sawyer",
-                    ),
-                    onConfirmDelete = { confirmed = true },
-                    onDismiss = { dismissed = true },
-                )
-            }
+        composeTestRule.setThemedContent {
+            LibraryDialogHost(
+                dialog = LibraryDialog.DeleteSingle(
+                    bookId = "b1",
+                    bookTitle = "The Adventures of Tom Sawyer",
+                ),
+                onConfirmDelete = { confirmed = true },
+                onDismiss = { dismissed = true },
+            )
         }
 
         composeTestRule.onNodeWithText("Delete “The Adventures of Tom Sawyer”?").assertIsDisplayed()
@@ -310,14 +287,12 @@ class LibraryUiTest {
     fun deleteMultipleDialog_showsCountAndTriggersConfirm() {
         var confirmed = false
 
-        composeTestRule.setContent {
-            PageKeeperTheme {
-                LibraryDialogHost(
-                    dialog = LibraryDialog.DeleteMultiple(bookIds = setOf("b1", "b2", "b3")),
-                    onConfirmDelete = { confirmed = true },
-                    onDismiss = {},
-                )
-            }
+        composeTestRule.setThemedContent {
+            LibraryDialogHost(
+                dialog = LibraryDialog.DeleteMultiple(bookIds = setOf("b1", "b2", "b3")),
+                onConfirmDelete = { confirmed = true },
+                onDismiss = {},
+            )
         }
 
         composeTestRule.onNodeWithText("Delete 3 books?").assertIsDisplayed()
@@ -328,20 +303,4 @@ class LibraryUiTest {
         assertThat(confirmed).isTrue()
     }
 
-    private fun sampleBook(
-        id: String = "b1",
-        title: String = "The Adventures of Tom Sawyer",
-        author: String = "Mark Twain",
-        isFavorite: Boolean = false,
-        isFinished: Boolean = false,
-    ): Book = Book(
-        id = id,
-        title = title,
-        author = author,
-        filePath = "books/$id.fb2",
-        coverPath = null,
-        dateAdded = 1_000L,
-        isFavorite = isFavorite,
-        isFinished = isFinished,
-    )
 }
