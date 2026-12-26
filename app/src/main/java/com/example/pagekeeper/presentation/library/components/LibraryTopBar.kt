@@ -153,47 +153,68 @@ fun LibraryTopBar(
         }
 
         is TopBarMode.Selection -> {
-            Row(
+            SelectionTopBarRow(
+                selectedCount = topBarMode.selectedIds.size,
+                onExitSelection = onExitSelection,
+                onAddSelectedToFavorites = onAddSelectedToFavorites,
+                onShareSelected = onShareSelected,
+                onDeleteSelected = onDeleteSelected,
                 modifier = modifier
-                    .fillMaxWidth()
                     .background(colors.bgMain)
-                    .statusBarsPadding()
-                    .height(64.dp)
-                    .padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                PageKeeperIconButton(
-                    iconRes = R.drawable.ic_back,
-                    contentDescriptionRes = R.string.cd_exit_selection,
-                    onClick = onExitSelection,
-                )
-                Text(
-                    text = stringResource(id = R.string.selection_count, topBarMode.selectedIds.size),
-                    style = PageKeeperTheme.typography.titleMMedium,
-                    color = colors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 6.dp),
-                )
-                PageKeeperIconButton(
-                    iconRes = R.drawable.ic_favorite_outline,
-                    contentDescriptionRes = R.string.cd_add_selected_to_favorites,
-                    onClick = onAddSelectedToFavorites,
-                )
-                PageKeeperIconButton(
-                    iconRes = R.drawable.ic_share,
-                    contentDescriptionRes = R.string.cd_share_selected,
-                    onClick = onShareSelected,
-                )
-                PageKeeperIconButton(
-                    iconRes = R.drawable.ic_delete,
-                    contentDescriptionRes = R.string.cd_delete_selected,
-                    onClick = onDeleteSelected,
-                )
-            }
+                    .statusBarsPadding(),
+            )
         }
+    }
+}
+
+@Composable
+internal fun SelectionTopBarRow(
+    selectedCount: Int,
+    onExitSelection: () -> Unit,
+    onAddSelectedToFavorites: () -> Unit,
+    onShareSelected: () -> Unit,
+    onDeleteSelected: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = PageKeeperTheme.colors
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(64.dp)
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PageKeeperIconButton(
+            iconRes = R.drawable.ic_back,
+            contentDescriptionRes = R.string.cd_exit_selection,
+            onClick = onExitSelection,
+        )
+        Text(
+            text = stringResource(id = R.string.selection_count, selectedCount),
+            style = PageKeeperTheme.typography.titleMMedium,
+            color = colors.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 6.dp),
+        )
+        PageKeeperIconButton(
+            iconRes = R.drawable.ic_favorite_outline,
+            contentDescriptionRes = R.string.cd_add_selected_to_favorites,
+            onClick = onAddSelectedToFavorites,
+        )
+        PageKeeperIconButton(
+            iconRes = R.drawable.ic_share,
+            contentDescriptionRes = R.string.cd_share_selected,
+            onClick = onShareSelected,
+        )
+        PageKeeperIconButton(
+            iconRes = R.drawable.ic_delete,
+            contentDescriptionRes = R.string.cd_delete_selected,
+            onClick = onDeleteSelected,
+        )
     }
 }
 
