@@ -42,6 +42,8 @@
     <!-- Accessibility Content Descriptions -->
     <string name="cd_open_menu">Open navigation menu</string>
     <string name="cd_close_menu">Close navigation menu</string>
+    <string name="cd_expand_menu">Expand navigation menu</string>
+    <string name="cd_collapse_menu">Collapse navigation menu</string>
     <string name="cd_search_books">Search books</string>
     <string name="cd_clear_search">Clear search</string>
     <string name="cd_exit_search">Exit search</string>
